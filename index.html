@@ -29,6 +29,18 @@
   #again{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.08);color:#ddd;border:1px solid #333;border-radius:16px;
          font:13px system-ui,sans-serif;padding:7px 13px;cursor:pointer;opacity:0;transition:opacity 1s}
   #again.show{opacity:1}
+  #cover{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity 1.2s ease}
+  #cover.gone{opacity:0;pointer-events:none}
+  #cover h1{margin:0;padding:0 18px;text-align:center;font:italic 600 clamp(26px,7vw,40px)/1.2 Georgia,'Times New Roman',serif;color:#ffd6e4;text-shadow:0 0 18px rgba(255,90,150,.8)}
+  #open{font:600 17px system-ui,sans-serif;color:#fff;background:#d63a7c;border:0;border-radius:999px;padding:15px 32px;min-height:48px;cursor:pointer;box-shadow:0 0 26px rgba(255,80,150,.6);animation:pulse 1.6s ease-in-out infinite}
+  #open:focus-visible{outline:2px solid #ffd6e4;outline-offset:3px}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  #ytbox{position:fixed;right:10px;bottom:10px;z-index:15;width:200px;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.6);opacity:.92;transition:opacity .4s}
+  #ytbox iframe{display:block;width:200px;height:113px;border:0}
+  #ytbox .lbl{display:none;font:13px system-ui,sans-serif;color:#ffd6e4;background:#1a0d12;padding:7px 8px;text-align:center}
+  #ytbox.ask{opacity:1;z-index:25}
+  #ytbox.ask .lbl{display:block}
+  @media (prefers-reduced-motion:reduce){#open{animation:none}}
 </style>
 </head>
 <body>
@@ -37,6 +49,8 @@
   <div id="sig">for.you ♥</div>
   <div id="code"></div>
 </div>
+<div id="cover"><h1>a little gift for you ♥</h1><button id="open">tap to open ♥</button></div>
+<div id="ytbox"><div id="yt"></div><div class="lbl">tap ▶ to play our song ♪</div></div>
 <script>
 {
 // ====== change her name here ======
@@ -668,7 +682,27 @@ function resetView(){view.yaw=0;view.pitch=0;view.zoom=1;view.vy=0;view.vp=0}
   stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
   stage.addEventListener('wheel',e=>{e.preventDefault();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0015),.5,3.5);touched()},{passive:false});
 }
-resize(); raf=requestAnimationFrame(frame);
+resize();
+
+// ---------- the song: plays through the official YouTube video, starting with the tap that opens the gift ----------
+const SONG='cPkE0IbDVs4'; // Stephanie Poetri - I Love You 3000 (Official Music Video)
+const cover=document.getElementById('cover'), ytbox=document.getElementById('ytbox');
+let yt=null, ytReady=false, begun=false;
+function begin(){ if(begun)return; begun=true; cover.classList.add('gone'); raf=requestAnimationFrame(frame); }
+window.onYouTubeIframeAPIReady=()=>{
+  yt=new YT.Player('yt',{videoId:SONG,width:200,height:113,
+    playerVars:{playsinline:1,rel:0,controls:1},
+    events:{onReady:()=>{ytReady=true},
+            onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){ytbox.classList.remove('ask');begin()}
+              if(e.data===YT.PlayerState.ENDED){yt.seekTo(0,true);yt.playVideo()}}}}); // whole song, then again from the start
+};
+{const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);}
+document.getElementById('open').addEventListener('click',()=>{
+  try{ if(ytReady){yt.unMute();yt.setVolume(100);yt.playVideo()} }catch(e){}
+  begin();
+  // some phones only let a tap inside the player start sound: if it isn't playing yet, ask for that one tap
+  setTimeout(()=>{ try{ if(!yt||yt.getPlayerState()!==YT.PlayerState.PLAYING)ytbox.classList.add('ask') }catch(e){ytbox.classList.add('ask')} },2500);
+});
 }
 </script>
 </body>
