@@ -35,10 +35,12 @@
   #open{font:600 17px system-ui,sans-serif;color:#fff;background:#d63a7c;border:0;border-radius:999px;padding:15px 32px;min-height:48px;cursor:pointer;box-shadow:0 0 26px rgba(255,80,150,.6);animation:pulse 1.6s ease-in-out infinite}
   #open:focus-visible{outline:2px solid #ffd6e4;outline-offset:3px}
   @keyframes pulse{50%{transform:scale(1.06)}}
-  #ytbox{position:fixed;right:10px;bottom:10px;z-index:15;width:200px;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.6);opacity:.92;transition:opacity .4s}
-  #ytbox iframe{display:block;width:200px;height:113px;border:0}
+  #ytbox{position:fixed;right:8px;bottom:8px;z-index:15;width:128px;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.6);opacity:.45;transition:opacity .4s,width .4s}
+  #ytbox:hover{opacity:.9}
+  #ytbox iframe{display:block;width:100%;height:72px;border:0}
   #ytbox .lbl{display:none;font:13px system-ui,sans-serif;color:#ffd6e4;background:#1a0d12;padding:7px 8px;text-align:center}
-  #ytbox.ask{opacity:1;z-index:25}
+  #ytbox.ask{opacity:1;z-index:25;width:200px}
+  #ytbox.ask iframe{height:113px}
   #ytbox.ask .lbl{display:block}
   @media (prefers-reduced-motion:reduce){#open{animation:none}}
 </style>
@@ -685,12 +687,12 @@ function resetView(){view.yaw=0;view.pitch=0;view.zoom=1;view.vy=0;view.vp=0}
 resize();
 
 // ---------- the song: plays through the official YouTube video, starting with the tap that opens the gift ----------
-const SONG='cPkE0IbDVs4'; // Stephanie Poetri - I Love You 3000 (Official Music Video)
+const SONG='9Vxf1v0Kypw'; // Stephanie Poetri - I Love You 3000 (official audio upload: just the song, no music video)
 const cover=document.getElementById('cover'), ytbox=document.getElementById('ytbox');
 let yt=null, ytReady=false, begun=false;
 function begin(){ if(begun)return; begun=true; cover.classList.add('gone'); raf=requestAnimationFrame(frame); }
 window.onYouTubeIframeAPIReady=()=>{
-  yt=new YT.Player('yt',{videoId:SONG,width:200,height:113,
+  yt=new YT.Player('yt',{videoId:SONG,width:128,height:72,
     playerVars:{playsinline:1,rel:0,controls:1},
     events:{onReady:()=>{ytReady=true},
             onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){ytbox.classList.remove('ask');begin()}
