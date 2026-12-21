@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="An animated 3D bouquet of pink stargazer lilies and roses in pleated pink wrapping paper with a white satin bow, drawn as a dense mosaic of tiny colored code characters that fly into place while code types itself underneath. A blue butterfly circles the flowers and a love note fades in at the end. A generative ASCII-art flower gift.">
 <style>
-  html,body{margin:0;background:#000;color:#ddd;overflow-x:hidden}
-  body{overscroll-behavior-y:none}
+  html{overflow-x:hidden;background:#000}
+  body{margin:0;background:#000;color:#ddd}
   #app{position:relative;height:100vh;height:100svh;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
   #more{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:5;font:600 14px system-ui,sans-serif;color:#ffd6e4;text-decoration:none;opacity:0;transition:opacity 1.5s;padding:10px 16px}
   #more.show{opacity:.9;animation:bob 1.8s ease-in-out infinite}
@@ -22,7 +22,7 @@
   #sound.show{display:block}
   #us.empty #usvid{display:none}
   #us.empty #usph{display:flex}
-  #stage{position:relative;flex:1 1 66%;min-height:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  #stage{position:relative;flex:1 1 66%;min-height:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
   #stage.drag{cursor:grabbing}
   #hint{position:absolute;left:0;right:0;top:50px;padding:0 12px;text-align:center;font:13px system-ui,sans-serif;color:#cfcfcf;opacity:0;transition:opacity 1s;pointer-events:none}
   #hint.show{opacity:.85}
@@ -53,7 +53,7 @@
 </head>
 <body>
 <div id="app">
-  <div id="stage"><canvas id="c"></canvas><div id="msg"></div><div id="hint">drag to turn · pinch to zoom · double-tap to reset</div><button id="again">↻ again</button><a id="more" href="#us">one more thing ↓</a></div>
+  <div id="stage"><canvas id="c"></canvas><div id="msg"></div><div id="hint">drag sideways to turn · pinch to zoom · scroll down for more ♥</div><button id="again">↻ again</button><a id="more" href="#us">one more thing ↓</a></div>
   <div id="sig">for.you ♥</div>
   <div id="code"></div>
 </div>
@@ -688,7 +688,8 @@ function resetView(){view.yaw=0;view.pitch=0;view.zoom=1;view.vy=0;view.vp=0}
   const up=e=>{if(e.timeStamp-(view.lastMove||0)>70){view.vy=view.vp=0} // held still before letting go: no fling
     pts.delete(e.pointerId);if(pts.size<2)pinch0=0;if(!pts.size){view.dragging=false;stage.classList.remove('drag')};touched()};
   stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-  stage.addEventListener('wheel',e=>{e.preventDefault();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0015),.5,3.5);touched()},{passive:false});
+  stage.addEventListener('wheel',e=>{ if(!e.ctrlKey)return; // plain scrolling moves the page; trackpad pinch (ctrl+wheel) zooms
+    e.preventDefault();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.01),.5,3.5);touched()},{passive:false});
 }
 resize();
 
