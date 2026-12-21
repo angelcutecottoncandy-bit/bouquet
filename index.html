@@ -48,14 +48,6 @@
   #open{font:600 17px system-ui,sans-serif;color:#fff;background:#d63a7c;border:0;border-radius:999px;padding:15px 32px;min-height:48px;cursor:pointer;box-shadow:0 0 26px rgba(255,80,150,.6);animation:pulse 1.6s ease-in-out infinite}
   #open:focus-visible{outline:2px solid #ffd6e4;outline-offset:3px}
   @keyframes pulse{50%{transform:scale(1.06)}}
-  #songbox{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:15;width:min(340px,calc(100% - 16px));border-radius:12px;overflow:hidden;opacity:.8;transition:opacity .4s;box-shadow:0 2px 12px rgba(0,0,0,.6)}
-  #songbox:hover{opacity:.95}
-  #songbox iframe{display:block;width:100%;height:80px;border:0}
-  #songbox .lbl{display:none;font:13px system-ui,sans-serif;color:#ffd6e4;background:#1a0d12;padding:7px 8px;text-align:center}
-  #songbox.ask{opacity:1;z-index:25}
-  #songbox.ask .lbl{display:block}
-  #fullsong{display:block;text-align:center;font:600 13px system-ui,sans-serif;color:#fff;background:#1db954;text-decoration:none;padding:9px 10px;min-height:20px}
-  #fullsong:focus-visible{outline:2px solid #fff;outline-offset:-3px}
   @media (prefers-reduced-motion:reduce){#open{animation:none}}
 </style>
 </head>
@@ -67,7 +59,6 @@
 </div>
 <section id="us"><h2>just us ♥</h2><div id="vidwrap"><video id="usvid" src="us.mp4" controls playsinline preload="auto"></video><button id="sound">🔊 tap for sound</button></div><div id="usph">our video goes here ♥</div></section>
 <div id="cover"><h1>a little gift for you ♥</h1><button id="open">tap to open ♥</button></div>
-<div id="songbox"><div class="lbl">tap ▶ to play our song ♪</div><div id="song"></div><a id="fullsong" href="https://open.spotify.com/track/5xCsdnbeg7yhVX2qlRaDUw" target="_blank" rel="noopener">▶ full song in Spotify</a></div>
 <script>
 {
 // ====== change her name here ======
@@ -701,46 +692,22 @@ function resetView(){view.yaw=0;view.pitch=0;view.zoom=1;view.vy=0;view.vp=0}
 }
 resize();
 
-// ---------- the song: Spotify's own player, started by the tap that opens the gift ----------
-const SONG='spotify:track:5xCsdnbeg7yhVX2qlRaDUw'; // Stephanie Poetri - I Love You 3000
-const cover=document.getElementById('cover'), songbox=document.getElementById('songbox');
-let player=null, playing=false, nearEnd=false, begun=false;
-function begin(){ if(begun)return; begun=true; cover.classList.add('gone'); raf=requestAnimationFrame(frame); try{ window.__startVideo&&window.__startVideo() }catch(e){} }
-window.onSpotifyIframeApiReady=api=>{
-  api.createController(document.getElementById('song'),{uri:SONG,width:'100%',height:80},c=>{
-    player=c;
-    c.addListener('playback_update',e=>{
-      const d=e.data; if(!d)return;
-      if(!d.isPaused){playing=true;songbox.classList.remove('ask')}
-      if(d.duration&&d.position>=d.duration-1500)nearEnd=true;
-      // the whole song, then straight back to the start
-      if(d.isPaused&&nearEnd){nearEnd=false;try{c.seek(0);c.resume()}catch(_){}}
-    });
-  });
-};
-{const tag=document.createElement('script');tag.src='https://open.spotify.com/embed/iframe-api/v1';tag.async=true;document.head.appendChild(tag);}
-{
-  const us=document.getElementById('us'), v=document.getElementById('usvid');
-  v.addEventListener('error',()=>us.classList.add('empty'));
-  if(v.error||v.networkState===3)us.classList.add('empty');
-  // the video starts with the bouquet, muted, so it never talks over the song;
-  // tapping "sound" gives it the stage: the song pauses, and comes back if the video is muted again or ends
-  const snd=document.getElementById('sound');
-  const song=on=>{ try{ if(player){ on?player.resume():player.pause() } }catch(e){} };
-  const sync=()=>{ snd.classList.toggle('show',v.muted&&!v.paused); if(!v.muted&&!v.paused)song(false) };
-  v.addEventListener('volumechange',()=>{ sync(); if(v.muted)song(true) });
-  v.addEventListener('play',sync); v.addEventListener('pause',()=>{ snd.classList.remove('show'); if(!v.muted)song(true) });
-  v.addEventListener('ended',()=>{ if(!v.muted)song(true) });
-  snd.addEventListener('click',()=>{ v.muted=false; v.play().catch(()=>{}) });
-  window.__startVideo=()=>{ if(us.classList.contains('empty'))return; v.muted=true; v.loop=true; v.play().catch(()=>{}) };
+// ---------- your video: starts with its sound the moment she taps "tap to open" ----------
+const cover=document.getElementById('cover');
+let begun=false;
+const us=document.getElementById('us'), v=document.getElementById('usvid'), snd=document.getElementById('sound');
+v.addEventListener('error',()=>us.classList.add('empty'));
+if(v.error||v.networkState===3)us.classList.add('empty');
+// if a phone refuses sound, the video still plays muted and offers one tap for sound
+v.addEventListener('volumechange',()=>snd.classList.toggle('show',v.muted&&!v.paused));
+snd.addEventListener('click',()=>{ v.muted=false; v.play().catch(()=>{}) });
+function startVideo(){
+  if(us.classList.contains('empty'))return;
+  v.loop=true; v.muted=false;
+  v.play().catch(()=>{ v.muted=true; v.play().then(()=>snd.classList.add('show')).catch(()=>{}) });
 }
-document.getElementById('fullsong').addEventListener('click',()=>{ try{ if(player)player.pause() }catch(e){} });
-document.getElementById('open').addEventListener('click',()=>{
-  try{ if(player)player.resume() }catch(e){}
-  begin();
-  // browsers such as Safari only let a tap inside the player start sound: if it isn't playing yet, ask for that one tap
-  setTimeout(()=>{ if(!playing)songbox.classList.add('ask') },2500);
-});
+function begin(){ if(begun)return; begun=true; cover.classList.add('gone'); raf=requestAnimationFrame(frame); startVideo(); }
+document.getElementById('open').addEventListener('click',begin);
 }
 </script>
 </body>
