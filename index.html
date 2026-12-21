@@ -729,13 +729,15 @@ resize();
 const cover=document.getElementById('cover');
 let begun=false;
 const us=document.getElementById('us'), v=document.getElementById('usvid'), snd=document.getElementById('sound');
+// placeholder only when the file truly fails; the moment the video has data it shows
 v.addEventListener('error',()=>us.classList.add('empty'));
-if(v.error||v.networkState===3)us.classList.add('empty');
+v.addEventListener('loadeddata',()=>us.classList.remove('empty'));
+if(v.error)us.classList.add('empty');
 // if a phone refuses sound, the video still plays muted and offers one tap for sound
 v.addEventListener('volumechange',()=>snd.classList.toggle('show',v.muted&&!v.paused));
 snd.addEventListener('click',()=>{ v.muted=false; v.play().catch(()=>{}) });
 function startVideo(){
-  if(us.classList.contains('empty'))return;
+  if(v.error)return;
   v.loop=true; v.muted=false;
   v.play().catch(()=>{ v.muted=true; v.play().then(()=>snd.classList.add('show')).catch(()=>{}) });
 }
