@@ -35,12 +35,14 @@
   #open{font:600 17px system-ui,sans-serif;color:#fff;background:#d63a7c;border:0;border-radius:999px;padding:15px 32px;min-height:48px;cursor:pointer;box-shadow:0 0 26px rgba(255,80,150,.6);animation:pulse 1.6s ease-in-out infinite}
   #open:focus-visible{outline:2px solid #ffd6e4;outline-offset:3px}
   @keyframes pulse{50%{transform:scale(1.06)}}
-  #songbox{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:15;width:min(340px,calc(100% - 16px));border-radius:12px;overflow:hidden;opacity:.5;transition:opacity .4s;box-shadow:0 2px 12px rgba(0,0,0,.6)}
+  #songbox{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:15;width:min(340px,calc(100% - 16px));border-radius:12px;overflow:hidden;opacity:.8;transition:opacity .4s;box-shadow:0 2px 12px rgba(0,0,0,.6)}
   #songbox:hover{opacity:.95}
   #songbox iframe{display:block;width:100%;height:80px;border:0}
   #songbox .lbl{display:none;font:13px system-ui,sans-serif;color:#ffd6e4;background:#1a0d12;padding:7px 8px;text-align:center}
   #songbox.ask{opacity:1;z-index:25}
   #songbox.ask .lbl{display:block}
+  #fullsong{display:block;text-align:center;font:600 13px system-ui,sans-serif;color:#fff;background:#1db954;text-decoration:none;padding:9px 10px;min-height:20px}
+  #fullsong:focus-visible{outline:2px solid #fff;outline-offset:-3px}
   @media (prefers-reduced-motion:reduce){#open{animation:none}}
 </style>
 </head>
@@ -51,7 +53,7 @@
   <div id="code"></div>
 </div>
 <div id="cover"><h1>a little gift for you ♥</h1><button id="open">tap to open ♥</button></div>
-<div id="songbox"><div class="lbl">tap ▶ to play our song ♪</div><div id="song"></div></div>
+<div id="songbox"><div class="lbl">tap ▶ to play our song ♪</div><div id="song"></div><a id="fullsong" href="https://open.spotify.com/track/5xCsdnbeg7yhVX2qlRaDUw" target="_blank" rel="noopener">▶ full song in Spotify</a></div>
 <script>
 {
 // ====== change her name here ======
@@ -703,6 +705,7 @@ window.onSpotifyIframeApiReady=api=>{
   });
 };
 {const tag=document.createElement('script');tag.src='https://open.spotify.com/embed/iframe-api/v1';tag.async=true;document.head.appendChild(tag);}
+document.getElementById('fullsong').addEventListener('click',()=>{ try{ if(player)player.pause() }catch(e){} });
 document.getElementById('open').addEventListener('click',()=>{
   try{ if(player)player.resume() }catch(e){}
   begin();
