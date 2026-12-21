@@ -705,7 +705,7 @@ resize();
 const SONG='spotify:track:5xCsdnbeg7yhVX2qlRaDUw'; // Stephanie Poetri - I Love You 3000
 const cover=document.getElementById('cover'), songbox=document.getElementById('songbox');
 let player=null, playing=false, nearEnd=false, begun=false;
-function begin(){ if(begun)return; begun=true; cover.classList.add('gone'); raf=requestAnimationFrame(frame); }
+function begin(){ if(begun)return; begun=true; cover.classList.add('gone'); raf=requestAnimationFrame(frame); try{ window.__startVideo&&window.__startVideo() }catch(e){} }
 window.onSpotifyIframeApiReady=api=>{
   api.createController(document.getElementById('song'),{uri:SONG,width:'100%',height:80},c=>{
     player=c;
@@ -723,19 +723,16 @@ window.onSpotifyIframeApiReady=api=>{
   const us=document.getElementById('us'), v=document.getElementById('usvid');
   v.addEventListener('error',()=>us.classList.add('empty'));
   if(v.error||v.networkState===3)us.classList.add('empty');
-  v.addEventListener('play',()=>{ try{ if(player)player.pause() }catch(e){} });
-  const back=()=>{ try{ if(player)player.resume() }catch(e){} };
-  v.addEventListener('pause',back); v.addEventListener('ended',back);
-  // plays by itself the moment she scrolls down to it, with sound if the phone allows, else muted with a sound button
+  // the video starts with the bouquet, muted, so it never talks over the song;
+  // tapping "sound" gives it the stage: the song pauses, and comes back if the video is muted again or ends
   const snd=document.getElementById('sound');
-  const start=()=>{ v.muted=false; v.play().catch(()=>{ v.muted=true; v.play().then(()=>snd.classList.add('show')).catch(()=>{}) }) };
-  snd.addEventListener('click',()=>{ v.muted=false; snd.classList.remove('show'); v.play().catch(()=>{}) });
-  v.addEventListener('volumechange',()=>{ if(!v.muted)snd.classList.remove('show') });
-  new IntersectionObserver(es=>{ for(const e of es){
-    if(us.classList.contains('empty'))return;
-    if(e.intersectionRatio>=.5){ if(v.paused&&!v.ended)start() }
-    else if(e.intersectionRatio<.15&&!v.paused) v.pause();
-  }},{threshold:[0,.15,.5,1]}).observe(v);
+  const song=on=>{ try{ if(player){ on?player.resume():player.pause() } }catch(e){} };
+  const sync=()=>{ snd.classList.toggle('show',v.muted&&!v.paused); if(!v.muted&&!v.paused)song(false) };
+  v.addEventListener('volumechange',()=>{ sync(); if(v.muted)song(true) });
+  v.addEventListener('play',sync); v.addEventListener('pause',()=>{ snd.classList.remove('show'); if(!v.muted)song(true) });
+  v.addEventListener('ended',()=>{ if(!v.muted)song(true) });
+  snd.addEventListener('click',()=>{ v.muted=false; v.play().catch(()=>{}) });
+  window.__startVideo=()=>{ if(us.classList.contains('empty'))return; v.muted=true; v.loop=true; v.play().catch(()=>{}) };
 }
 document.getElementById('fullsong').addEventListener('click',()=>{ try{ if(player)player.pause() }catch(e){} });
 document.getElementById('open').addEventListener('click',()=>{
