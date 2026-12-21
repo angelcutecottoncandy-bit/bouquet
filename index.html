@@ -49,6 +49,18 @@
   #open:focus-visible{outline:2px solid #ffd6e4;outline-offset:3px}
   @keyframes pulse{50%{transform:scale(1.06)}}
   @media (prefers-reduced-motion:reduce){#open{animation:none}}
+  #editbtn{display:none;position:fixed;left:10px;bottom:10px;z-index:30;font:600 14px system-ui,sans-serif;color:#fff;background:#3a1f2a;border:1px solid #6b3a4c;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+  #editbtn.show{display:block}
+  #editpanel{display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px}
+  #editpanel.show{display:flex}
+  #editpanel .card{width:min(380px,100%);background:#1a0d12;border:1px solid #6b3a4c;border-radius:16px;padding:22px;color:#f3dbe4;font:16px/1.5 system-ui,sans-serif}
+  #editpanel h3{margin:0 0 12px;font:italic 600 24px Georgia,serif;color:#ffd6e4}
+  #editpanel input{width:100%;box-sizing:border-box;font:16px system-ui,sans-serif;padding:12px;border-radius:10px;border:1px solid #6b3a4c;background:#000;color:#fff}
+  #editpanel button,#editpanel a.go{display:block;width:100%;box-sizing:border-box;margin-top:12px;text-align:center;font:600 16px system-ui,sans-serif;color:#fff;background:#d63a7c;border:0;border-radius:999px;padding:13px;min-height:44px;cursor:pointer;text-decoration:none}
+  #editpanel .ghost{background:transparent;border:1px solid #6b3a4c}
+  #editpanel ol{padding-left:20px;margin:10px 0 0}
+  #editpanel .err{color:#ff8fb1;min-height:1.4em;margin-top:6px;font-size:14px}
+  #editpanel code{background:#000;padding:1px 6px;border-radius:6px;color:#ffd6e4}
 </style>
 </head>
 <body>
@@ -58,6 +70,26 @@
   <div id="code"></div>
 </div>
 <section id="us"><h2>just us ♥</h2><div id="vidwrap"><video id="usvid" src="us.mp4" controls playsinline preload="auto"></video><button id="sound">🔊 tap for sound</button></div><div id="usph">our video goes here ♥</div></section>
+<button id="editbtn">✎ edit</button>
+<div id="editpanel" role="dialog" aria-modal="true" aria-labelledby="edith">
+  <div class="card" id="editlock">
+    <h3 id="edith">edit our page</h3>
+    <label for="editpw">password</label>
+    <input id="editpw" type="password" inputmode="numeric" autocomplete="off">
+    <div class="err" id="editerr"></div>
+    <button id="editok">open</button><button class="ghost" id="editcancel">cancel</button>
+  </div>
+  <div class="card" id="editopen" hidden>
+    <h3>add / change our video</h3>
+    <ol>
+      <li>Name your video <code>us.mp4</code> (under 25 MB).</li>
+      <li>Tap the button below and drop it on the page.</li>
+      <li>Press <b>Commit changes</b>, wait a minute, reload.</li>
+    </ol>
+    <a class="go" href="https://github.com/angelcutecottoncandy-bit/bouquet/upload/main" target="_blank" rel="noopener">add / change our video</a>
+    <button class="ghost" id="editclose">close</button>
+  </div>
+</div>
 <div id="cover"><h1>a little gift for you ♥</h1><button id="open">tap to open ♥</button></div>
 <script>
 {
@@ -709,6 +741,24 @@ function startVideo(){
 }
 function begin(){ if(begun)return; begun=true; cover.classList.add('gone'); raf=requestAnimationFrame(frame); startVideo(); }
 document.getElementById('open').addEventListener('click',begin);
+
+// ---------- edit button: only shown when the page is opened with ?edit ----------
+// (the real protection is the GitHub sign-in on the upload page; 1234 just keeps the panel out of the way)
+{
+  const btn=document.getElementById('editbtn'), panel=document.getElementById('editpanel'),
+        lock=document.getElementById('editlock'), open=document.getElementById('editopen'),
+        pw=document.getElementById('editpw'), err=document.getElementById('editerr');
+  if(/[?&]edit\b/.test(location.search)) btn.classList.add('show');
+  const show=()=>{ panel.classList.add('show'); lock.hidden=false; open.hidden=true; pw.value=''; err.textContent=''; setTimeout(()=>pw.focus(),50) };
+  const hide=()=>panel.classList.remove('show');
+  const check=()=>{ if(pw.value==='1234'){ lock.hidden=true; open.hidden=false } else { err.textContent='wrong password'; pw.select() } };
+  btn.addEventListener('click',e=>{ e.stopPropagation(); show() });
+  document.getElementById('editok').addEventListener('click',check);
+  pw.addEventListener('keydown',e=>{ if(e.key==='Enter')check(); if(e.key==='Escape')hide() });
+  document.getElementById('editcancel').addEventListener('click',hide);
+  document.getElementById('editclose').addEventListener('click',hide);
+  panel.addEventListener('click',e=>{ if(e.target===panel)hide() });
+}
 }
 </script>
 </body>
