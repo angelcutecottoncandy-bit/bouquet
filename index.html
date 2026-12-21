@@ -69,7 +69,7 @@
   <div id="sig">for.you ♥</div>
   <div id="code"></div>
 </div>
-<section id="us"><h2>just us ♥</h2><div id="vidwrap"><video id="usvid" src="us.mp4" controls playsinline preload="auto"></video><button id="sound">🔊 tap for sound</button></div><div id="usph">our video goes here ♥</div></section>
+<section id="us"><h2>just us ♥</h2><div id="vidwrap"><video id="usvid" controls playsinline preload="auto"></video><button id="sound">🔊 tap for sound</button></div><div id="usph">our video goes here ♥</div></section>
 <button id="editbtn">✎ edit</button>
 <div id="editpanel" role="dialog" aria-modal="true" aria-labelledby="edith">
   <div class="card" id="editlock">
@@ -733,6 +733,8 @@ const us=document.getElementById('us'), v=document.getElementById('usvid'), snd=
 v.addEventListener('error',()=>us.classList.add('empty'));
 v.addEventListener('loadeddata',()=>us.classList.remove('empty'));
 if(v.error)us.classList.add('empty');
+// always fetch the newest us.mp4, never a copy the browser saved earlier
+us.classList.add('empty'); v.src='us.mp4?v='+Date.now();
 // if a phone refuses sound, the video still plays muted and offers one tap for sound
 v.addEventListener('volumechange',()=>snd.classList.toggle('show',v.muted&&!v.paused));
 snd.addEventListener('click',()=>{ v.muted=false; v.play().catch(()=>{}) });
